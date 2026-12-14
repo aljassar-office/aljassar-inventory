@@ -426,3 +426,43 @@ th.sortable:hover { color: var(--gold-soft); }
   .modal-backdrop { padding: 12px; }
   .modal-body { padding: 18px; }
 }
+
+
+/* كود المنتج بشكل مميز تحت الاسم */
+.code-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  margin-top: 5px; padding: 2.5px 11px; border-radius: 999px;
+  background: linear-gradient(135deg, rgba(224,177,95,0.24), rgba(224,177,95,0.10));
+  border: 1px solid rgba(224,177,95,0.55);
+  color: var(--gold); font-family: 'Courier New', monospace;
+  font-size: 0.82rem; font-weight: 800; letter-spacing: 0.06em;
+  direction: ltr; unicode-bidi: embed;
+}
+td strong { display: block; line-height: 1.45; }
+.calc-loc .code-pill { margin-top: 0; vertical-align: middle; }
+
+/* أزرار سريعة في الآلة الحاسبة */
+.calc-quick { display: flex; gap: 8px; margin-bottom: 12px; }
+.calc-quick button {
+  flex: 1; height: 44px; border-radius: 13px; cursor: pointer;
+  border: 1px solid rgba(224,177,95,0.35);
+  background: rgba(224,177,95,0.10); color: var(--gold-soft);
+  font-size: 0.98rem; font-weight: 900;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  transition: transform 0.08s ease, background 0.15s ease;
+}
+.calc-quick button:active { transform: scale(0.93); background: rgba(224,177,95,0.28); }
+.calc-quick .calc-quick-gold { flex: 1.5; background: var(--gold-grad); color: #1B1206; border-color: rgba(224,177,95,0.8); }
+
+/* تعديل أعمدة الجدول بعد دمج الكود مع الاسم */
+@media (max-width: 768px) {
+  #inventoryTable th:nth-child(2), #inventoryTable td:nth-child(2),
+  #inventoryTable th:nth-child(3), #inventoryTable td:nth-child(3) { display: none; }
+  #inventoryTable th:nth-child(1), #inventoryTable td:nth-child(1) { width: auto; }
+  #inventoryTable th:nth-child(4), #inventoryTable td:nth-child(4) { width: 158px; display: table-cell; }
+  #inventoryTable th:nth-child(5), #inventoryTable td:nth-child(5) { width: 58px; display: table-cell; }
+  #productsTable th:nth-child(4), #productsTable td:nth-child(4),
+  #productsTable th:nth-child(5), #productsTable td:nth-child(5) { display: none; }
+  #productsTable th:nth-child(1), #productsTable td:nth-child(1) { width: auto; }
+  #productsTable th:nth-child(6), #productsTable td:nth-child(6) { width: 118px; display: table-cell; }
+}

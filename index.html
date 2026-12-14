@@ -102,8 +102,7 @@
             <table class="data-table" id="inventoryTable">
               <thead>
                 <tr>
-                  <th class="sortable" onclick="InventoryManager.toggleSort('code')">كود المنتج <span class="sort-icon" id="invSort_code"></span></th>
-                  <th class="sortable" onclick="InventoryManager.toggleSort('name')">اسم المنتج <span class="sort-icon" id="invSort_name"></span></th>
+                  <th class="sortable" onclick="InventoryManager.toggleSort('name')">المنتج والكود <span class="sort-icon" id="invSort_name"></span></th>
                   <th>التقسيمة</th>
                   <th>النوع</th>
                   <th class="sortable" onclick="InventoryManager.toggleSort('qty')">الكمية <span class="sort-icon" id="invSort_qty"></span></th>
@@ -181,7 +180,7 @@
         <div class="card">
           <div class="table-wrapper">
             <table class="data-table" id="productsTable">
-              <thead><tr><th>كود المنتج</th><th>اسم المنتج</th><th>التقسيمة</th><th>النوع</th><th>المكونات</th><th>الصلاحية / الدفعة</th><th>الإجراءات</th></tr></thead>
+              <thead><tr><th>المنتج والكود</th><th>التقسيمة</th><th>النوع</th><th>المكونات</th><th>الصلاحية / الدفعة</th><th>الإجراءات</th></tr></thead>
               <tbody id="productsTableBody"></tbody>
             </table>
             <div class="table-empty" id="productsEmpty" style="display:none;">
@@ -307,6 +306,13 @@
     <div class="calc-display">
       <div class="calc-expr" id="calcExpr">0</div>
       <div class="calc-total" id="calcTotal">= 0</div>
+    </div>
+    <div class="calc-quick">
+      <button type="button" onclick="Calculator.quick(1)">+1</button>
+      <button type="button" onclick="Calculator.quick(5)">+5</button>
+      <button type="button" onclick="Calculator.quick(10)">+10</button>
+      <button type="button" onclick="Calculator.quick(24)">+24</button>
+      <button type="button" class="calc-quick-gold" onclick="Calculator.quick('x12')">كرتونة ×12</button>
     </div>
     <div class="calc-grid">
       <button type="button" class="calc-btn clear" onclick="Calculator.press('C')">C</button>
