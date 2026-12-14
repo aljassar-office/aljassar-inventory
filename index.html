@@ -9,7 +9,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="مخازن الجسار" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="apple-touch-icon-precomposed" sizes="180x180" href="apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <title>نظام إدارة المخازن | ALJASSAR KSA</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -89,8 +90,7 @@
         </div>
 
         <div class="filter-row" role="group" aria-label="تصفية حسب المكان">
-          <button type="button" class="filter-btn active" data-loc="all" onclick="InventoryManager.setLocationFilter('all')">الكل</button>
-          <button type="button" class="filter-btn" data-loc="shop" onclick="InventoryManager.setLocationFilter('shop')">المحل</button>
+          <button type="button" class="filter-btn active" data-loc="shop" onclick="InventoryManager.setLocationFilter('shop')">المحل</button>
           <button type="button" class="filter-btn" data-loc="warehouse" onclick="InventoryManager.setLocationFilter('warehouse')">المستودع</button>
         </div>
 
@@ -103,7 +103,7 @@
                 <tr>
                   <th class="sortable" onclick="InventoryManager.toggleSort('code')">كود المنتج <span class="sort-icon" id="invSort_code"></span></th>
                   <th class="sortable" onclick="InventoryManager.toggleSort('name')">اسم المنتج <span class="sort-icon" id="invSort_name"></span></th>
-                  <th>المكان</th>
+                  <th>التقسيمة</th>
                   <th>النوع</th>
                   <th class="sortable" onclick="InventoryManager.toggleSort('qty')">الكمية <span class="sort-icon" id="invSort_qty"></span></th>
                   <th>التحكم</th>
@@ -141,8 +141,8 @@
                 <tr>
                   <th class="sortable" onclick="ReportManager.toggleSort('code')">الكود <span class="sort-icon" id="repSort_code"></span></th>
                   <th class="sortable" onclick="ReportManager.toggleSort('name')">اسم المنتج <span class="sort-icon" id="repSort_name"></span></th>
-                  <th>المكان</th>
-                  <th class="sortable" onclick="ReportManager.toggleSort('direct')">الجرد المباشر <span class="sort-icon" id="repSort_direct"></span></th>
+                  <th class="sortable" onclick="ReportManager.toggleSort('shop')">المحل <span class="sort-icon" id="repSort_shop"></span></th>
+                  <th class="sortable" onclick="ReportManager.toggleSort('warehouse')">المستودع <span class="sort-icon" id="repSort_warehouse"></span></th>
                   <th class="sortable" onclick="ReportManager.toggleSort('inPkg')">داخل البكجات <span class="sort-icon" id="repSort_inPkg"></span></th>
                   <th class="sortable" onclick="ReportManager.toggleSort('total')">الإجمالي الفعلي <span class="sort-icon" id="repSort_total"></span></th>
                   <th>الصلاحية</th>
@@ -179,7 +179,7 @@
         <div class="card">
           <div class="table-wrapper">
             <table class="data-table" id="productsTable">
-              <thead><tr><th>كود المنتج</th><th>اسم المنتج</th><th>المكان</th><th>النوع</th><th>المكونات</th><th>الصلاحية / الدفعة</th><th>الإجراءات</th></tr></thead>
+              <thead><tr><th>كود المنتج</th><th>اسم المنتج</th><th>التقسيمة</th><th>النوع</th><th>المكونات</th><th>الصلاحية / الدفعة</th><th>الإجراءات</th></tr></thead>
               <tbody id="productsTableBody"></tbody>
             </table>
             <div class="table-empty" id="productsEmpty" style="display:none;">
@@ -204,12 +204,6 @@
       <input type="hidden" id="editProductId" />
       <div class="form-group"><label class="form-label">كود المنتج <span class="required">*</span></label><input type="text" class="form-input" id="productCode" placeholder="مثال: PRD-001" /></div>
       <div class="form-group"><label class="form-label">اسم المنتج <span class="required">*</span></label><input type="text" class="form-input" id="productName" /></div>
-      <div class="form-group"><label class="form-label">المكان <span class="required">*</span></label>
-        <select class="form-select" id="productLocation">
-          <option value="shop" selected>المحل</option>
-          <option value="warehouse">المستودع</option>
-        </select>
-      </div>
       <div class="form-group"><label class="form-label">التقسيمة</label>
         <select class="form-select" id="productGroup">
           <option value="" selected>تلقائي حسب تصنيف Odoo</option>
@@ -296,5 +290,13 @@
     });
   }
 </script>
+<div class="op-bar" id="opBar" aria-label="عمليات حسابية">
+  <button type="button" onmousedown="event.preventDefault()" ontouchstart="event.preventDefault();OpBar.press('+')" onclick="OpBar.press('+')">+</button>
+  <button type="button" onmousedown="event.preventDefault()" ontouchstart="event.preventDefault();OpBar.press('-')" onclick="OpBar.press('-')">−</button>
+  <button type="button" onmousedown="event.preventDefault()" ontouchstart="event.preventDefault();OpBar.press('×')" onclick="OpBar.press('×')">×</button>
+  <button type="button" onmousedown="event.preventDefault()" ontouchstart="event.preventDefault();OpBar.press('÷')" onclick="OpBar.press('÷')">÷</button>
+  <button type="button" onmousedown="event.preventDefault()" ontouchstart="event.preventDefault();OpBar.press('back')" onclick="OpBar.press('back')">⌫</button>
+  <button type="button" class="op-eq" onmousedown="event.preventDefault()" ontouchstart="event.preventDefault();OpBar.press('eq')" onclick="OpBar.press('eq')">=</button>
+</div>
 </body>
 </html>

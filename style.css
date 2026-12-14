@@ -357,3 +357,39 @@ th.sortable:hover { color: var(--primary); }
   .modal-backdrop { padding: 12px; }
   .modal-body { padding: 18px; }
 }
+
+
+/* شريط العمليات فوق لوحة أرقام الآيفون */
+.op-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 300;
+  display: none; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: rgba(27, 18, 6, 0.97); backdrop-filter: blur(8px);
+  border-top: 1px solid rgba(224, 177, 95, 0.35);
+}
+.op-bar.open { display: flex; }
+.op-bar button {
+  flex: 1; height: 54px; border-radius: 12px; cursor: pointer;
+  border: 1px solid rgba(224, 177, 95, 0.4); background: rgba(224, 177, 95, 0.12);
+  color: var(--gold-soft); font-size: 1.5rem; font-weight: 800;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.op-bar button:active { background: rgba(224, 177, 95, 0.32); }
+.op-bar .op-eq { background: linear-gradient(135deg, var(--gold), var(--primary)); color: var(--ink); border-color: var(--primary); }
+img { max-width: 100%; }
+.total-highlight { font-weight: 800; color: var(--primary-dark); font-size: 1.02rem; }
+.in-packages { color: var(--text-secondary); font-weight: 700; }
+
+/* تناسق عرض الشاشة على الهاتف: جدول ثابت العرض بدون خروج عن الشاشة */
+@media (max-width: 768px) {
+  .data-table { table-layout: fixed; width: 100%; }
+  #inventoryTable th:nth-child(1), #inventoryTable td:nth-child(1) { width: 21%; }
+  #inventoryTable th:nth-child(2), #inventoryTable td:nth-child(2) { width: auto; }
+  #inventoryTable th:nth-child(5), #inventoryTable td:nth-child(5) { width: 158px; }
+  #inventoryTable th:nth-child(6), #inventoryTable td:nth-child(6) { width: 58px; }
+  #inventoryTable td strong { display: block; word-break: break-word; line-height: 1.45; }
+  #productsTable th:nth-child(1), #productsTable td:nth-child(1) { width: 20%; }
+  #productsTable th:nth-child(7), #productsTable td:nth-child(7) { width: 118px; }
+  #reportTable th:nth-child(1), #reportTable td:nth-child(1) { width: 19%; }
+  .qty-input { width: 54px; }
+  .btn-sm { padding: 8px 10px; }
+}
