@@ -3,64 +3,34 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#2563EB" />
+  <meta name="theme-color" content="#1B1206" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="مخازن الجسار" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="apple-touch-icon" href="assets/aljassar.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <title>نظام إدارة المخازن | ALJASSAR KSA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
-  <style>
-    /* تنسيقات إضافية لجمالية الشعار وتكبيره */
-    .login-logo-container {
-      display: flex;
-      justify-content: center;
-      margin-bottom: 24px;
-    }
-    .login-logo {
-      max-width: 280px; /* تكبير الشعار في شاشة الدخول */
-      width: 100%;
-      height: auto;
-      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.1));
-      transition: transform 0.3s ease;
-    }
-    .login-logo:hover {
-      transform: scale(1.03);
-    }
-    .sidebar-brand-custom {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 16px;
-      padding: 32px 20px 24px;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-      background: linear-gradient(180deg, rgba(37, 99, 235, 0.1) 0%, transparent 100%);
-    }
-    .sidebar-logo {
-      max-width: 190px; /* تكبير الشعار في القائمة الجانبية */
-      width: 100%;
-      height: auto;
-      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
-    }
-  </style>
 </head>
 <body>
 
 <!-- ======= MODAL: Login (ALJASSAR KSA) ======= -->
-<div class="modal-backdrop" id="loginModal" style="z-index: 9999; background: var(--bg); display: none;">
+<div class="modal-backdrop" id="loginModal" style="z-index: 9999; background: radial-gradient(ellipse at 50% 0%, #F3E3BC 0%, var(--bg) 55%); display: none;">
   <div class="modal" style="max-width: 420px; text-align: center; padding: 40px 24px; border-radius: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.08); background: #ffffff;">
     <div class="login-logo-container">
-      <!-- استبدل logo.png باسم صورة الشعار الخاصة بك -->
-      <img src="assets/aljassar.png" alt="ALJASSAR KSA" class="login-logo" onerror="this.onerror=null; this.src='https://via.placeholder.com/280x100/2563EB/FFFFFF?text=ALJASSAR+KSA';">
+      <img src="logo.png" alt="الجسار للعطور" class="login-logo">
     </div>
-    <h2 style="margin-bottom: 24px; font-weight: 800; font-size: 1.5rem; color: #0F172A; letter-spacing: 0.5px;">تسجيل الدخول</h2>
-    <input type="email" id="loginEmail" class="form-input" autocomplete="username" style="text-align: center; font-size: 1.1rem; margin-bottom: 12px; direction: ltr; background: #F8FAFC; border: 2px solid #E2E8F0; border-radius: 12px; height: 56px;" placeholder="الإيميل" />
-    <input type="password" id="loginPassword" class="form-input" autocomplete="current-password" style="text-align: center; font-size: 1.1rem; margin-bottom: 24px; direction: ltr; background: #F8FAFC; border: 2px solid #E2E8F0; border-radius: 12px; height: 56px;" placeholder="كلمة السر" />
-    <button class="btn btn-primary" style="width: 100%; justify-content: center; font-size: 1.2rem; font-weight: 700; padding: 16px; border-radius: 12px; background: #2563EB;" onclick="AuthManager.login()">دخول للنظام</button>
-    <button class="btn" style="width: 100%; justify-content: center; font-size: 1rem; font-weight: 600; padding: 12px; margin-top: 10px; border-radius: 12px; background: #F1F5F9; color: #0F172A;" onclick="AuthManager.signup()">إنشاء حساب أول مرة</button>
-    <p style="margin-top: 14px; font-size: 0.85rem; color: #64748B;">أول مرة: اكتب إيميلك وكلمة سر جديدة ودوس «إنشاء حساب أول مرة»</p>
+    <h2 style="margin-bottom: 24px; font-weight: 800; font-size: 1.5rem; color: #241A0C;">تسجيل الدخول</h2>
+    <input type="email" id="loginEmail" class="form-input" autocomplete="username" style="text-align: center; font-size: 1.1rem; margin-bottom: 12px; direction: ltr; background: #FDFBF6; border: 1.5px solid #E7DCC4; border-radius: 12px; height: 56px;" placeholder="الإيميل" />
+    <input type="password" id="loginPassword" class="form-input" autocomplete="current-password" style="text-align: center; font-size: 1.1rem; margin-bottom: 24px; direction: ltr; background: #FDFBF6; border: 1.5px solid #E7DCC4; border-radius: 12px; height: 56px;" placeholder="كلمة السر" />
+    <button class="btn btn-primary" style="width: 100%; justify-content: center; font-size: 1.2rem; font-weight: 700; padding: 16px; border-radius: 12px;" onclick="AuthManager.login()">دخول للنظام</button>
+    <button class="btn" style="width: 100%; justify-content: center; font-size: 1rem; font-weight: 600; padding: 12px; margin-top: 10px; border-radius: 12px; background: #F5EFE3; color: #241A0C;" onclick="AuthManager.signup()">إنشاء حساب أول مرة</button>
+    <p style="margin-top: 14px; font-size: 0.85rem; color: #6E5F45;">أول مرة: اكتب إيميلك وكلمة سر جديدة ودوس «إنشاء حساب أول مرة»</p>
   </div>
 </div>
 
@@ -69,11 +39,9 @@
 <div class="app-shell">
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-brand-custom">
-      <img src="assets/aljassar.png" alt="ALJASSAR KSA" class="sidebar-logo" onerror="this.onerror=null; this.src='https://via.placeholder.com/190x70/2563EB/FFFFFF?text=ALJASSAR+KSA';">
-      <div class="brand-text" style="text-align: center; margin-top: 8px;">
-  <div class="brand-name" style="font-size: 1.15rem; color: white; margin-bottom: 6px;">نظام المخازن والجرد</div>
-  <div class="brand-name" style="font-size: 1rem; color: rgba(255,255,255,0.8);">ALJASSAR KSA</div>
-</div>
+      <img src="logo.png" alt="الجسار للعطور" class="sidebar-logo">
+      <div class="brand-name">نظام المخازن والجرد</div>
+      <div class="brand-sub">ALJASSAR KSA</div>
     </div>
     <nav class="sidebar-nav">
       <span class="nav-section-label">القائمة الرئيسية</span>
