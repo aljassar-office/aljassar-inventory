@@ -5,7 +5,7 @@
 */
 'use strict';
 
-const CACHE_NAME = 'aljassar-wms-v8';
+const CACHE_NAME = 'aljassar-wms-v9';
 const SHELL_FILES = [
   './',
   './index.html',

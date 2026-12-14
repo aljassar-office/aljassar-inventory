@@ -540,8 +540,8 @@ const ReportManager = {
     if (this.sortCol === col) this.sortAsc = !this.sortAsc; else { this.sortCol = col; this.sortAsc = true; }
     this.render();
   },
-  getReportData() {
-    const approved = StorageManager.getApproved(), products = StorageManager.getProducts(), insidePackages = {};
+  getReportData(source) {
+    const approved = source || StorageManager.getApproved(), products = StorageManager.getProducts(), insidePackages = {};
     products.forEach(p => {
       if (p.type === 'composite' && p.components) {
         const pkg = qtyEntry(approved, p.id);
@@ -631,7 +631,7 @@ const HistoryManager = {
       card.innerHTML = `
         <div class="history-card-header"><div><div class="history-card-date">${entry.name || 'جرد معتمد'}</div><div class="history-card-time">${d.toLocaleDateString('ar-SA')} - ${d.toLocaleTimeString('ar-SA', {hour:'2-digit',minute:'2-digit'})}</div></div><span class="badge badge-success">مكتمل</span></div>
         <div class="history-card-body"><div class="history-stat"><div class="history-stat-value">${entry.productCount || 0}</div><div class="history-stat-label">منتج</div></div><div class="history-stat"><div class="history-stat-value">${totalQty}</div><div class="history-stat-label">إجمالي المدخلات</div></div></div>
-        <div class="history-card-actions"><button class="btn btn-outline btn-sm" onclick="HistoryManager.viewEntry('${entry.id}')">عرض</button><button class="btn btn-outline btn-sm" style="color:var(--danger);border-color:var(--danger-bg)" onclick="HistoryManager.deleteEntry('${entry.id}')">حذف</button></div>`;
+        <div class="history-card-actions"><button class="btn btn-outline btn-sm" onclick="HistoryManager.viewEntry('${entry.id}')">عرض</button><button class="btn btn-outline btn-sm" onclick="PdfReport.shareHistory('${entry.id}', this)">PDF واتساب</button><button class="btn btn-outline btn-sm" style="color:var(--danger);border-color:var(--danger-bg)" onclick="HistoryManager.deleteEntry('${entry.id}')">حذف</button></div>`;
       grid.appendChild(card);
     });
   },
@@ -731,6 +731,119 @@ const ProductManager = {
       StorageManager.saveInventory(inv); StorageManager.saveEquations(eqs);
       this.renderTable(); InventoryManager.renderTable(); UIManager.updateSidebarStats();
     });
+  }
+};
+
+// ============================================================
+// تقرير PDF بالشعار، يُشارك مباشرة على واتساب من الآيفون
+// ============================================================
+const PdfReport = {
+  libsLoaded: false,
+  loadLibs() {
+    if (this.libsLoaded) return Promise.resolve();
+    const load = src => new Promise((res, rej) => { const el = document.createElement('script'); el.src = src; el.onload = res; el.onerror = rej; document.head.appendChild(el); });
+    return load('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js')
+      .then(() => load('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'))
+      .then(() => { this.libsLoaded = true; });
+  },
+  esc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); },
+  buildHTML(title, subtitle, data) {
+    const counted = data.filter(d => d.total > 0);
+    const shopTotal = counted.reduce((a, d) => a + d.shopTotal, 0);
+    const whTotal = counted.reduce((a, d) => a + d.warehouseTotal, 0);
+    const grand = shopTotal + whTotal;
+    const groups = PRODUCT_GROUPS.map(g => ({ name: g, rows: counted.filter(d => d.group === g) })).filter(g => g.rows.length);
+    const th = 'padding:9px 10px;background:#1B1206;color:#F3E3BC;font-size:13px;font-weight:800;text-align:right;border:1px solid #E7DCC4;';
+    const td = 'padding:8px 10px;font-size:13.5px;border:1px solid #EDE3CC;color:#241A0C;';
+    const tdC = td + 'text-align:center;font-weight:700;';
+    let tables = '';
+    groups.forEach(g => {
+      const sub = g.rows.reduce((a, d) => a + d.total, 0);
+      tables += `<div style="margin-top:20px;">
+        <div style="background:#FAF3E3;border:1px solid #E7DCC4;border-bottom:none;border-radius:10px 10px 0 0;padding:9px 14px;font-weight:800;color:#96701F;font-size:15px;">${g.name} <span style="color:#A08D68;font-size:12.5px;">(${g.rows.length} منتج)</span></div>
+        <table style="width:100%;border-collapse:collapse;">
+          <thead><tr><th style="${th}width:15%;">الكود</th><th style="${th}">المنتج</th><th style="${th}width:11%;text-align:center;">المحل</th><th style="${th}width:12%;text-align:center;">المستودع</th><th style="${th}width:15%;text-align:center;">داخل المجموعات</th><th style="${th}width:12%;text-align:center;">الإجمالي</th></tr></thead>
+          <tbody>
+          ${g.rows.map((d, i) => `<tr style="background:${i % 2 ? '#FDF9F0' : '#FFFFFF'};"><td style="${td}font-family:monospace;font-size:12px;">${this.esc(d.code)}</td><td style="${td}font-weight:700;">${this.esc(d.name)}</td><td style="${tdC}">${d.shop || '—'}</td><td style="${tdC}">${d.warehouse || '—'}</td><td style="${tdC}">${d.inPkg || '—'}</td><td style="${tdC}color:#96701F;font-size:15px;">${d.total}</td></tr>`).join('')}
+          <tr style="background:#FAF3E3;"><td colspan="5" style="${td}font-weight:800;color:#96701F;">إجمالي ${g.name}</td><td style="${tdC}color:#96701F;font-size:15px;">${sub}</td></tr>
+          </tbody>
+        </table>
+      </div>`;
+    });
+    const box = (label, value) => `<div style="flex:1;background:#FFFFFF;border:1.5px solid #E7DCC4;border-radius:12px;padding:14px;text-align:center;"><div style="font-size:24px;font-weight:900;color:#1B1206;">${value}</div><div style="font-size:12.5px;color:#6E5F45;font-weight:700;margin-top:2px;">${label}</div></div>`;
+    return `<div dir="rtl" style="width:794px;padding:36px 40px;background:#FAF7F0;font-family:'Cairo',Tahoma,Arial,sans-serif;box-sizing:border-box;">
+      <div style="text-align:center;border-bottom:3px solid #E0B15F;padding-bottom:18px;">
+        <img src="logo.png" style="height:104px;" />
+        <div style="font-size:25px;font-weight:900;color:#1B1206;margin-top:10px;">${this.esc(title)}</div>
+        <div style="font-size:14px;color:#6E5F45;font-weight:700;margin-top:4px;">${this.esc(subtitle)}</div>
+      </div>
+      <div style="display:flex;gap:12px;margin-top:20px;">
+        ${box('إجمالي المحل (قطع)', shopTotal)}
+        ${box('إجمالي المستودع (قطع)', whTotal)}
+        ${box('الإجمالي العام (قطع)', grand)}
+        ${box('منتجات معدودة', counted.length)}
+      </div>
+      ${tables || '<div style="text-align:center;padding:40px;color:#A08D68;font-weight:700;">لا توجد كميات معدودة بعد</div>'}
+      <div style="margin-top:26px;padding-top:14px;border-top:1px solid #E7DCC4;display:flex;justify-content:space-between;font-size:12px;color:#A08D68;font-weight:700;">
+        <span>الجسار للعطور — نظام المخازن والجرد</span>
+        <span>${new Date().toLocaleString('ar-SA')}</span>
+      </div>
+    </div>`;
+  },
+  async generate(title, subtitle, data, btn) {
+    const oldText = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'جاري تجهيز PDF...'; }
+    try {
+      await this.loadLibs();
+      const holder = document.createElement('div');
+      holder.style.cssText = 'position:fixed;top:0;right:-10000px;z-index:-1;';
+      holder.innerHTML = this.buildHTML(title, subtitle, data);
+      document.body.appendChild(holder);
+      await new Promise(r => setTimeout(r, 350));
+      const canvas = await html2canvas(holder.firstElementChild, { scale: 2, backgroundColor: '#FAF7F0', useCORS: true });
+      document.body.removeChild(holder);
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+      const pageW = 210, pageH = 297;
+      const imgH = canvas.height * pageW / canvas.width;
+      let remaining = imgH, position = 0, first = true;
+      const imgData = canvas.toDataURL('image/jpeg', 0.92);
+      while (remaining > 0) {
+        if (!first) pdf.addPage();
+        pdf.addImage(imgData, 'JPEG', 0, position, pageW, imgH);
+        remaining -= pageH; position -= pageH; first = false;
+      }
+      const blob = pdf.output('blob');
+      const file = new File([blob], 'aljassar-inventory-report.pdf', { type: 'application/pdf' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: title, text: title + ' — الجسار للعطور' });
+      } else {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = 'aljassar-inventory-report.pdf';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        ToastManager.success('تم إنشاء التقرير', 'تم تنزيل ملف PDF، شاركه على واتساب من ملفاتك');
+      }
+    } catch (e) {
+      if (e && e.name !== 'AbortError') ToastManager.error('تعذر إنشاء PDF', 'تأكد من الاتصال بالإنترنت وحاول مرة أخرى');
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = oldText; }
+    }
+  },
+  shareApproved(btn) {
+    const data = ReportManager.getReportData();
+    if (!data.some(d => d.total > 0)) return ToastManager.warning('لا يوجد جرد معتمد', 'اعتمد الجرد أولاً أو استخدم تقرير المسودة');
+    this.generate('تقرير الجرد المعتمد', 'المخزون الفعلي — المحل والمستودع', data, btn);
+  },
+  shareDraft(btn) {
+    const data = ReportManager.getReportData(StorageManager.getInventory());
+    if (!data.some(d => d.total > 0)) return ToastManager.warning('المسودة فارغة', 'ابدأ العد أولاً ثم أنشئ التقرير');
+    this.generate('تقرير مسودة الجرد', 'كميات الجرد الحالي قبل الاعتماد — المحل والمستودع', data, btn);
+  },
+  shareHistory(id, btn) {
+    const entry = StorageManager.getHistory().find(h => h.id === id); if (!entry) return;
+    const data = ReportManager.getReportData(entry.items || {});
+    this.generate(entry.name || 'تقرير جرد', new Date(entry.date).toLocaleDateString('ar-SA') + ' — المحل والمستودع', data, btn);
   }
 };
 

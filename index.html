@@ -75,6 +75,7 @@
             <button class="btn btn-outline btn-sm" onclick="CSVManager.importInventory()">استيراد CSV</button>
             <button class="btn btn-outline btn-sm" onclick="CSVManager.exportInventory()">تصدير CSV</button>
             <button class="btn btn-danger btn-sm" onclick="InventoryManager.resetDraft()">تصفير الجرد</button>
+            <button class="btn btn-outline btn-sm" onclick="PdfReport.shareDraft(this)">PDF للمسودة</button>
             <button class="btn btn-success" onclick="InventoryManager.approveInventory()">اعتماد الجرد</button>
           </div>
         </div>
@@ -128,6 +129,7 @@
           </div>
           <div class="page-actions">
             <button class="btn btn-outline btn-sm" onclick="CSVManager.exportReport()">تصدير التقرير</button>
+            <button class="btn btn-primary btn-sm" onclick="PdfReport.shareApproved(this)">تقرير PDF للواتساب</button>
           </div>
         </div>
 
