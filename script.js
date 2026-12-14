@@ -376,7 +376,7 @@ const InventoryManager = {
         <td>
           <div class="qty-control">
             <button type="button" class="qty-btn minus" aria-label="إنقاص الكمية" onclick="InventoryManager.changeQty('${p.id}', -1)">−</button>
-            <input type="text" readonly inputmode="numeric" class="qty-input" id="qty_${p.id}" value="${qty}" style="cursor:pointer" onclick="NumpadManager.open('${p.id}')" aria-label="كمية ${p.name}" />
+            <input type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="next" class="qty-input" id="qty_${p.id}" value="${qty}" onfocus="this.select()" onchange="InventoryManager.setQty('${p.id}', this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();InventoryManager.focusNextQty('${p.id}');}" aria-label="كمية ${p.name}" />
             <button type="button" class="qty-btn plus" aria-label="زيادة الكمية" onclick="InventoryManager.changeQty('${p.id}', 1)">+</button>
           </div>
         </td>
@@ -396,7 +396,19 @@ const InventoryManager = {
     this.updateProgress(this.getFilteredProducts(), inv);
   },
   setQty(productId, value) {
-    const inv = StorageManager.getInventory(); inv[productId] = Math.max(0, parseInt(value) || 0); StorageManager.saveInventory(inv);
+    const val = Math.max(0, parseInt(String(value).replace(/[^0-9]/g, ''), 10) || 0);
+    const inv = StorageManager.getInventory(), eqs = StorageManager.getEquations();
+    inv[productId] = val; eqs[productId] = val > 0 ? String(val) : '';
+    StorageManager.saveInventory(inv); StorageManager.saveEquations(eqs);
+    const input = document.getElementById(`qty_${productId}`); if (input) input.value = val;
+    this.updateProgress(this.getFilteredProducts(), inv);
+  },
+  focusNextQty(currentId) {
+    const inputs = Array.from(document.querySelectorAll('.qty-input'));
+    const idx = inputs.findIndex(el => el.id === `qty_${currentId}`);
+    const next = inputs[idx + 1];
+    if (next) { next.focus(); next.select(); next.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    else if (inputs[idx]) inputs[idx].blur();
   },
   syncProducts() { if (UIManager.currentPage === 'inventory-input') this.renderTable(); },
   resetDraft() {
