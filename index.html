@@ -56,8 +56,11 @@
       <img src="assets/aljassar.png" alt="ALJASSAR KSA" class="login-logo" onerror="this.onerror=null; this.src='https://via.placeholder.com/280x100/2563EB/FFFFFF?text=ALJASSAR+KSA';">
     </div>
     <h2 style="margin-bottom: 24px; font-weight: 800; font-size: 1.5rem; color: #0F172A; letter-spacing: 0.5px;">تسجيل الدخول</h2>
-    <input type="password" id="loginPassword" class="form-input" style="text-align: center; font-size: 1.8rem; letter-spacing: 12px; margin-bottom: 24px; direction: ltr; background: #F8FAFC; border: 2px solid #E2E8F0; border-radius: 12px; height: 60px;" placeholder="••••••" />
+    <input type="email" id="loginEmail" class="form-input" autocomplete="username" style="text-align: center; font-size: 1.1rem; margin-bottom: 12px; direction: ltr; background: #F8FAFC; border: 2px solid #E2E8F0; border-radius: 12px; height: 56px;" placeholder="الإيميل" />
+    <input type="password" id="loginPassword" class="form-input" autocomplete="current-password" style="text-align: center; font-size: 1.1rem; margin-bottom: 24px; direction: ltr; background: #F8FAFC; border: 2px solid #E2E8F0; border-radius: 12px; height: 56px;" placeholder="كلمة السر" />
     <button class="btn btn-primary" style="width: 100%; justify-content: center; font-size: 1.2rem; font-weight: 700; padding: 16px; border-radius: 12px; background: #2563EB;" onclick="AuthManager.login()">دخول للنظام</button>
+    <button class="btn" style="width: 100%; justify-content: center; font-size: 1rem; font-weight: 600; padding: 12px; margin-top: 10px; border-radius: 12px; background: #F1F5F9; color: #0F172A;" onclick="AuthManager.signup()">إنشاء حساب أول مرة</button>
+    <p style="margin-top: 14px; font-size: 0.85rem; color: #64748B;">أول مرة: اكتب إيميلك وكلمة سر جديدة ودوس «إنشاء حساب أول مرة»</p>
   </div>
 </div>
 

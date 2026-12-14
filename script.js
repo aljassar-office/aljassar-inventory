@@ -3,8 +3,8 @@
 // ============================================================
 // Supabase Setup
 // ============================================================
-const supabaseUrl = 'https://ofmoucnzuwawtophtpto.supabase.co';
-const supabaseKey = 'sb_publishable_N4PEkpaKh8PA8Yz3BDN4qQ_k_1dQuxa';
+const supabaseUrl = 'https://njdxrdnkcelghflqevjk.supabase.co';
+const supabaseKey = 'sb_publishable_gwG_xfiyKEhVpcJzfoWnLQ_r7FpIEtD';
 
 let supabaseClient = null;
 try {
@@ -52,9 +52,15 @@ function markAutosaved() {
 // Storage Manager
 // ============================================================
 const StorageManager = {
+  canSync: false,
+  _syncStarted: false,
   async initSync() {
-    if (!supabaseClient) return false;
+    if (!supabaseClient || this._syncStarted) return false;
     try {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (!session) return false;
+      this.canSync = true;
+      this._syncStarted = true;
       const { data, error } = await supabaseClient.from('app_data').select('*');
       if (error) throw error;
       if (data && data.length > 0) {
@@ -64,6 +70,13 @@ const StorageManager = {
         if (UIManager.currentPage === 'final-report') ReportManager.render();
         if (UIManager.currentPage === 'history') HistoryManager.render();
         UIManager.updateSidebarStats();
+      } else {
+        // أول مزامنة: السحابة فارغة — ارفع بيانات هذا الجهاز حتى لا تضيع
+        const keys = ['wms_products', 'wms_inventory', 'wms_equations', 'wms_approved', 'wms_history'];
+        for (const k of keys) {
+          const v = this.get(k);
+          if (v !== null) await supabaseClient.from('app_data').upsert({ id: k, data: v });
+        }
       }
       supabaseClient.channel('public:app_data')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'app_data' }, payload => {
@@ -84,11 +97,11 @@ const StorageManager = {
   set(key, value) {
     try {
       localStorage.setItem(key, JSON.stringify(value));
-      if (supabaseClient) supabaseClient.from('app_data').upsert({ id: key, data: value }).then();
+      if (supabaseClient && this.canSync) supabaseClient.from('app_data').upsert({ id: key, data: value }).then();
       markAutosaved();
     } catch (e) {}
   },
-  remove(key) { localStorage.removeItem(key); if (supabaseClient) supabaseClient.from('app_data').delete().eq('id', key).then(); },
+  remove(key) { localStorage.removeItem(key); if (supabaseClient && this.canSync) supabaseClient.from('app_data').delete().eq('id', key).then(); },
 
   getProducts()  { return this.get('wms_products')  || []; },
   saveProducts(p){ this.set('wms_products', p); },
@@ -106,21 +119,56 @@ const StorageManager = {
 // Auth & Toast & UI Managers
 // ============================================================
 const AuthManager = {
-  init() {
-    const isAuth = sessionStorage.getItem('wms_auth');
+  async init() {
     const loginModal = document.getElementById('loginModal');
-    if (isAuth !== 'true' && loginModal) { loginModal.style.display = 'flex'; loginModal.classList.add('open'); }
     document.getElementById('loginPassword')?.addEventListener('keypress', e => { if (e.key === 'Enter') this.login(); });
+    document.getElementById('loginEmail')?.addEventListener('keypress', e => { if (e.key === 'Enter') document.getElementById('loginPassword')?.focus(); });
+    // سبق تسجيل الدخول على هذا الجهاز: لا تُظهر شاشة الدخول، وتحقّق في الخلفية.
+    // يسمح هذا بفتح البرنامج بدون إنترنت بالبيانات المحلية.
+    const knownUser = localStorage.getItem('wms_logged_in');
+    if (!knownUser && loginModal) { loginModal.style.display = 'flex'; loginModal.classList.add('open'); }
+    if (!supabaseClient) return;
+    try {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (session) {
+        localStorage.setItem('wms_logged_in', session.user.email || '1');
+        if (loginModal) loginModal.style.display = 'none';
+        ToastManager.info('مزامنة', 'جاري المزامنة مع السحابة...', 2500);
+        await StorageManager.initSync();
+      } else if (knownUser && navigator.onLine) {
+        // الجلسة انتهت والجهاز متصل: اطلب تسجيل الدخول من جديد
+        if (loginModal) { loginModal.style.display = 'flex'; loginModal.classList.add('open'); }
+      }
+    } catch (e) { /* بدون إنترنت: يعمل البرنامج بالبيانات المحلية */ }
   },
-  login() {
-    const passInput = document.getElementById('loginPassword');
-    if (passInput.value === '123456') {
-      sessionStorage.setItem('wms_auth', 'true');
-      document.getElementById('loginModal').style.display = 'none';
-      ToastManager.success('تم تسجيل الدخول', 'أهلاً بك في النظام');
-    } else {
-      ToastManager.error('خطأ', 'الرقم السري غير صحيح'); passInput.value = ''; passInput.focus();
-    }
+  _credentials() {
+    const email = (document.getElementById('loginEmail')?.value || '').trim();
+    const password = document.getElementById('loginPassword')?.value || '';
+    return { email, password };
+  },
+  async _afterAuth(email, message) {
+    localStorage.setItem('wms_logged_in', email);
+    document.getElementById('loginModal').style.display = 'none';
+    ToastManager.success(message, 'أهلاً بك في النظام');
+    await StorageManager.initSync();
+  },
+  async login() {
+    const { email, password } = this._credentials();
+    if (!email || !password) { ToastManager.error('خطأ', 'أدخل الإيميل وكلمة السر'); return; }
+    if (!supabaseClient) { ToastManager.error('خطأ', 'تعذر الاتصال بالسحابة'); return; }
+    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+    if (error || !data.session) { ToastManager.error('خطأ', 'الإيميل أو كلمة السر غير صحيحة'); return; }
+    await this._afterAuth(email, 'تم تسجيل الدخول');
+  },
+  async signup() {
+    const { email, password } = this._credentials();
+    if (!email || !password) { ToastManager.error('خطأ', 'أدخل الإيميل وكلمة سر جديدة'); return; }
+    if (password.length < 8) { ToastManager.error('خطأ', 'كلمة السر 8 أحرف على الأقل'); return; }
+    if (!supabaseClient) { ToastManager.error('خطأ', 'تعذر الاتصال بالسحابة'); return; }
+    const { data, error } = await supabaseClient.auth.signUp({ email, password });
+    if (error) { ToastManager.error('خطأ', error.message); return; }
+    if (data.session) { await this._afterAuth(email, 'تم إنشاء الحساب'); }
+    else { ToastManager.info('تم', 'تم إنشاء الحساب — سجّل الدخول الآن'); }
   }
 };
 
@@ -618,8 +666,5 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   document.getElementById('sidebarOverlay').addEventListener('click', () => UIManager.closeSidebar());
 
-  if (supabaseClient) {
-    ToastManager.info('مزامنة', 'جاري المزامنة مع السحابة...', 2500);
-    await StorageManager.initSync(); 
-  }
+  // المزامنة تبدأ من AuthManager بعد التأكد من تسجيل الدخول
 });
