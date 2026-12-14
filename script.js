@@ -342,31 +342,66 @@ const NumpadManager = {
 // ============================================================
 // Inventory Manager
 // ============================================================
-// شريط العمليات (+ − × ÷) يظهر فوق لوحة أرقام الآيفون أثناء كتابة الكمية
-const OpBar = {
-  input: null, hideTimer: null,
-  show(input) {
-    this.input = input; clearTimeout(this.hideTimer);
-    const bar = document.getElementById('opBar'); if (bar) bar.classList.add('open');
+// ============================================================
+// الآلة الحاسبة: لوحة كتابة الكمية بعمليات + − × ÷
+// ============================================================
+const Calculator = {
+  productId: null, expr: '',
+  open(productId) {
+    this.productId = productId;
+    const p = StorageManager.getProducts().find(x => x.id === productId);
+    const loc = InventoryManager.locationFilter;
+    const qty = qtyOf(StorageManager.getInventory(), productId, loc);
+    const eq = eqEntry(StorageManager.getEquations(), productId)[loc];
+    this.expr = (eq && /[+\-*/×÷]/.test(eq.replace(/^-/, ''))) ? eq : (qty > 0 ? String(qty) : '');
+    document.getElementById('calcProduct').textContent = p ? p.name : '';
+    document.getElementById('calcLoc').textContent = 'الكمية في ' + locationLabel(loc) + (p && p.code ? ' • ' + p.code : '');
+    document.getElementById('calcBackdrop').classList.add('open');
+    this.render();
   },
-  hideSoon() {
-    clearTimeout(this.hideTimer);
-    this.hideTimer = setTimeout(() => { const bar = document.getElementById('opBar'); if (bar) bar.classList.remove('open'); }, 180);
+  close() { document.getElementById('calcBackdrop').classList.remove('open'); this.productId = null; },
+  render() {
+    document.getElementById('calcExpr').textContent = this.expr || '0';
+    document.getElementById('calcTotal').textContent = '= ' + evaluateExpression(this.expr);
   },
-  press(op) {
-    const input = this.input; if (!input) return;
-    clearTimeout(this.hideTimer);
-    if (op === 'back') input.value = input.value.slice(0, -1);
-    else if (op === 'eq') input.value = evaluateExpression(input.value);
-    else {
-      let v = input.value.trim();
-      if (v === '0' || v === '') v = '';
-      if (/[+\-*/×÷]$/.test(v)) v = v.slice(0, -1);
-      input.value = v + op;
+  press(key) {
+    if (navigator.vibrate) navigator.vibrate(8);
+    if (key === 'C') this.expr = '';
+    else if (key === 'back') this.expr = this.expr.slice(0, -1);
+    else if (key === '=') { const v = evaluateExpression(this.expr); this.expr = v > 0 ? String(v) : ''; }
+    else if ('+-×÷'.includes(key)) {
+      if (!this.expr) this.expr = '0';
+      if (/[+\-×÷]$/.test(this.expr)) this.expr = this.expr.slice(0, -1);
+      this.expr += key;
+    } else if (key === '.') {
+      const seg = this.expr.split(/[+\-×÷]/).pop();
+      if (!seg.includes('.')) this.expr += (seg === '' ? '0.' : '.');
+    } else {
+      this.expr = (this.expr === '0') ? key : this.expr + key;
     }
-    input.focus();
-    const len = input.value.length;
-    try { input.setSelectionRange(len, len); } catch (e) {}
+    this.render();
+  },
+  save() {
+    if (!this.productId) return;
+    InventoryManager.setQty(this.productId, this.expr);
+    const input = document.getElementById('qty_' + this.productId);
+    if (input) input.value = qtyOf(StorageManager.getInventory(), this.productId, InventoryManager.locationFilter);
+  },
+  saveAndClose() { this.save(); this.close(); },
+  saveAndNext() {
+    const currentId = this.productId;
+    this.save();
+    const inputs = Array.from(document.querySelectorAll('.qty-input'));
+    const idx = inputs.findIndex(el => el.id === 'qty_' + currentId);
+    const next = inputs[idx + 1];
+    if (next) {
+      const nextId = next.id.replace('qty_', '');
+      next.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      this.open(nextId);
+    } else {
+      this.close();
+      ToastManager.success('خلصت القائمة', 'ده آخر منتج في العرض الحالي');
+    }
   }
 };
 
@@ -449,7 +484,7 @@ const InventoryManager = {
         <td>
           <div class="qty-control">
             <button type="button" class="qty-btn minus" aria-label="إنقاص الكمية" onclick="InventoryManager.changeQty('${p.id}', -1)">−</button>
-            <input type="text" inputmode="numeric" enterkeyhint="next" class="qty-input" id="qty_${p.id}" value="${qty}" onfocus="InventoryManager.onQtyFocus('${p.id}', this)" onblur="InventoryManager.onQtyBlur('${p.id}', this)" onkeydown="if(event.key==='Enter'){event.preventDefault();InventoryManager.setQty('${p.id}', this.value);InventoryManager.focusNextQty('${p.id}');}" aria-label="كمية ${p.name}" />
+            <input type="text" readonly class="qty-input" id="qty_${p.id}" value="${qty}" onclick="Calculator.open('${p.id}')" aria-label="كمية ${p.name} — دوس لفتح الآلة الحاسبة" />
             <button type="button" class="qty-btn plus" aria-label="زيادة الكمية" onclick="InventoryManager.changeQty('${p.id}', 1)">+</button>
           </div>
         </td>
@@ -483,17 +518,6 @@ const InventoryManager = {
     StorageManager.saveInventory(inv); StorageManager.saveEquations(eqs);
     const input = document.getElementById(`qty_${productId}`); if (input && document.activeElement !== input) input.value = val;
     this.updateProgress(this.getFilteredProducts(), inv);
-  },
-  onQtyFocus(productId, input) {
-    const eq = eqEntry(StorageManager.getEquations(), productId)[this.locationFilter];
-    if (eq && /[+\-*/×÷]/.test(eq.replace(/^-/, ''))) { input.value = eq; }
-    else input.select();
-    OpBar.show(input);
-  },
-  onQtyBlur(productId, input) {
-    this.setQty(productId, input.value);
-    input.value = qtyOf(StorageManager.getInventory(), productId, this.locationFilter);
-    OpBar.hideSoon();
   },
   focusNextQty(currentId) {
     const inputs = Array.from(document.querySelectorAll('.qty-input'));
