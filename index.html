@@ -126,6 +126,8 @@
           <button type="button" class="filter-btn" data-loc="warehouse" onclick="InventoryManager.setLocationFilter('warehouse')">المستودع</button>
         </div>
 
+        <div class="group-chips" id="inventoryGroupChips" role="group" aria-label="تصفية حسب تقسيمة المنتجات"></div>
+
         <div class="card">
           <div class="table-wrapper">
             <table class="data-table" id="inventoryTable">
@@ -205,6 +207,7 @@
             <button class="btn btn-primary" onclick="ProductManager.openModal()">إضافة منتج</button>
           </div>
         </div>
+        <div class="group-chips" id="productsGroupChips" role="group" aria-label="تصفية حسب تقسيمة المنتجات"></div>
         <div class="card">
           <div class="table-wrapper">
             <table class="data-table" id="productsTable">
@@ -237,6 +240,19 @@
         <select class="form-select" id="productLocation">
           <option value="shop" selected>المحل</option>
           <option value="warehouse">المستودع</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">التقسيمة</label>
+        <select class="form-select" id="productGroup">
+          <option value="" selected>تلقائي حسب تصنيف Odoo</option>
+          <option value="معطر أرضيات">معطر أرضيات</option>
+          <option value="معمول وبخور">معمول وبخور</option>
+          <option value="مرشات">مرشات</option>
+          <option value="عطور">عطور</option>
+          <option value="مجموعات">مجموعات</option>
+          <option value="نقصة">نقصة</option>
+          <option value="خامات">خامات</option>
+          <option value="أخرى">أخرى</option>
         </select>
       </div>
       <div class="form-group"><label class="form-label">تاريخ الصلاحية (اختياري)</label><input type="date" class="form-input" id="productExpiry" /></div>

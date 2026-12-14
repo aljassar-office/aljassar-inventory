@@ -17,6 +17,32 @@ try {
 const LOCATIONS = { shop: 'المحل', warehouse: 'المستودع' };
 function normalizeLocation(v) { return v === 'warehouse' ? 'warehouse' : 'shop'; }
 function locationLabel(v) { return LOCATIONS[normalizeLocation(v)] || 'المحل'; }
+
+// ============================================================
+// تقسيمة المنتجات — مربعات تصفية تعمل مع فلتر المكان (المحل/المستودع)
+// التصنيف العلمي: حسب طبيعة المنتج ووظيفته، مش حسب اسمه التجاري فقط
+// ============================================================
+const PRODUCT_GROUPS = ['معطر أرضيات', 'معمول وبخور', 'مرشات', 'عطور', 'مجموعات', 'نقصة', 'خامات', 'أخرى'];
+const CATEGORY_TO_GROUP = {
+  'ARDIYAT': 'معطر أرضيات',
+  'MAMOOL': 'معمول وبخور', 'BUKHOR': 'معمول وبخور', 'MUBAKHAR': 'معمول وبخور',
+  'MARASH': 'مرشات',
+  'PERFUMES': 'عطور', 'DEHN': 'عطور', 'OIL': 'عطور', 'MIXED OIL': 'عطور', 'ZAFRAAN': 'عطور',
+  'SET': 'مجموعات',
+  'nogsa': 'نقصة',
+  'MATERIAL': 'خامات'
+};
+function productGroup(p) {
+  if (p && p.group && PRODUCT_GROUPS.includes(p.group)) return p.group;
+  return CATEGORY_TO_GROUP[(p && p.category) || ''] || 'أخرى';
+}
+function renderGroupChips(containerId, products, activeGroup, onClickName) {
+  const el = document.getElementById(containerId); if (!el) return;
+  const counts = {};
+  products.forEach(p => { const g = productGroup(p); counts[g] = (counts[g] || 0) + 1; });
+  const chip = (label, value, count) => `<button type="button" class="group-chip${activeGroup === value ? ' active' : ''}" onclick="${onClickName}('${value}')"><span>${label}</span><span class="group-chip-count">${count}</span></button>`;
+  el.innerHTML = chip('الكل', 'all', products.length) + PRODUCT_GROUPS.filter(g => counts[g]).map(g => chip(g, g, counts[g])).join('');
+}
 function normalizeProduct(p) {
   if (!p) return p;
   p.location = normalizeLocation(p.location);
@@ -271,7 +297,12 @@ const NumpadManager = {
 // Inventory Manager
 // ============================================================
 const InventoryManager = {
-  sortCol: '', sortAsc: true, locationFilter: 'all',
+  sortCol: '', sortAsc: true, locationFilter: 'all', groupFilter: 'all',
+  setGroupFilter(g) { this.groupFilter = g; this.renderTable(); },
+  getFilteredProducts() {
+    const loc = this.getLocationFilteredProducts();
+    return this.groupFilter === 'all' ? loc : loc.filter(p => productGroup(p) === this.groupFilter);
+  },
   setLocationFilter(loc) {
     this.locationFilter = (loc === 'warehouse' || loc === 'shop') ? loc : 'all';
     document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.loc === this.locationFilter));
@@ -307,8 +338,9 @@ const InventoryManager = {
     const searchTerm = (document.getElementById('inventorySearch')?.value || '').toLowerCase();
 
     const locProducts = this.getLocationFilteredProducts();
-    this.updateProgress(locProducts, inventory);
-    let products = locProducts;
+    renderGroupChips('inventoryGroupChips', locProducts, this.groupFilter, 'InventoryManager.setGroupFilter');
+    let products = this.groupFilter === 'all' ? locProducts : locProducts.filter(p => productGroup(p) === this.groupFilter);
+    this.updateProgress(products, inventory);
 
     if (searchTerm) products = products.filter(p => p.name.toLowerCase().includes(searchTerm) || p.code.toLowerCase().includes(searchTerm));
 
@@ -361,7 +393,7 @@ const InventoryManager = {
     eqs[productId] = eq; inv[productId] = newVal;
     StorageManager.saveEquations(eqs); StorageManager.saveInventory(inv);
     const input = document.getElementById(`qty_${productId}`); if (input) input.value = newVal;
-    this.updateProgress(this.getLocationFilteredProducts(), inv);
+    this.updateProgress(this.getFilteredProducts(), inv);
   },
   setQty(productId, value) {
     const inv = StorageManager.getInventory(); inv[productId] = Math.max(0, parseInt(value) || 0); StorageManager.saveInventory(inv);
@@ -513,15 +545,18 @@ const HistoryManager = {
 };
 
 const ProductManager = {
-  editingId: null, componentCount: 0,
+  editingId: null, componentCount: 0, groupFilter: 'all',
+  setGroupFilter(g) { this.groupFilter = g; this.renderTable(); },
   renderTable() {
-    const products = StorageManager.getProducts(), tbody = document.getElementById('productsTableBody'), empty = document.getElementById('productsEmpty');
+    const allProducts = StorageManager.getProducts(), tbody = document.getElementById('productsTableBody'), empty = document.getElementById('productsEmpty');
+    renderGroupChips('productsGroupChips', allProducts, this.groupFilter, 'ProductManager.setGroupFilter');
+    const products = this.groupFilter === 'all' ? allProducts : allProducts.filter(p => productGroup(p) === this.groupFilter);
     tbody.innerHTML = '';
     if (!products.length) { if(empty) empty.style.display = 'flex'; return; }
     if(empty) empty.style.display = 'none';
     products.forEach(p => {
       let componentsHTML = '—';
-      if (p.type === 'composite' && p.components) componentsHTML = p.components.map(c => `<span class="badge badge-muted" style="margin:1px">${products.find(x => x.id === c.productId)?.name || c.productId} × ${c.qty}</span>`).join('');
+      if (p.type === 'composite' && p.components) componentsHTML = p.components.map(c => `<span class="badge badge-muted" style="margin:1px">${allProducts.find(x => x.id === c.productId)?.name || c.productId} × ${c.qty}</span>`).join('');
       const tr = document.createElement('tr');
       const expCell = expiryBadge(p) + (p.batch ? `<div class="muted-small">دفعة: ${p.batch}</div>` : '');
       tr.innerHTML = `<td><span class="code-cell">${p.code}</span></td><td><strong>${p.name}</strong></td><td><span class="badge ${normalizeLocation(p.location) === 'warehouse' ? 'badge-warehouse' : 'badge-shop'}">${locationLabel(p.location)}</span></td><td><span class="badge ${p.type === 'composite' ? 'badge-composite' : 'badge-simple'}">${p.type === 'composite' ? 'مركب' : 'مفرد'}</span></td><td style="max-width:220px;white-space:normal">${componentsHTML}</td><td>${expCell}</td><td><div class="action-btns"><button class="btn btn-outline btn-sm btn-icon" onclick="ProductManager.openModal('${p.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button><button class="btn btn-outline btn-sm" style="color:var(--danger);border-color:var(--danger-bg)" onclick="ProductManager.deleteProduct('${p.id}')">حذف <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button></div></td>`;
@@ -531,11 +566,11 @@ const ProductManager = {
   },
   openModal(id) {
     this.editingId = id || null; this.componentCount = 0;
-    document.getElementById('productCode').value = ''; document.getElementById('productName').value = ''; document.getElementById('productLocation').value = 'shop'; document.getElementById('productExpiry').value = ''; document.getElementById('productBatch').value = ''; document.getElementById('editProductId').value = ''; document.getElementById('componentsList').innerHTML = ''; document.querySelectorAll('input[name="productType"]').forEach(r => r.checked = r.value === 'simple'); document.getElementById('componentsSection').style.display = 'none';
+    document.getElementById('productCode').value = ''; document.getElementById('productName').value = ''; document.getElementById('productLocation').value = 'shop'; document.getElementById('productGroup').value = ''; document.getElementById('productExpiry').value = ''; document.getElementById('productBatch').value = ''; document.getElementById('editProductId').value = ''; document.getElementById('componentsList').innerHTML = ''; document.querySelectorAll('input[name="productType"]').forEach(r => r.checked = r.value === 'simple'); document.getElementById('componentsSection').style.display = 'none';
     if (id) {
       const p = StorageManager.getProducts().find(x => x.id === id);
       if (p) {
-        document.getElementById('productCode').value = p.code; document.getElementById('productName').value = p.name; document.getElementById('productLocation').value = normalizeLocation(p.location); document.getElementById('productExpiry').value = p.expiry || ''; document.getElementById('productBatch').value = p.batch || ''; document.getElementById('editProductId').value = p.id; document.querySelectorAll('input[name="productType"]').forEach(r => r.checked = r.value === p.type);
+        document.getElementById('productCode').value = p.code; document.getElementById('productName').value = p.name; document.getElementById('productLocation').value = normalizeLocation(p.location); document.getElementById('productGroup').value = p.group || ''; document.getElementById('productExpiry').value = p.expiry || ''; document.getElementById('productBatch').value = p.batch || ''; document.getElementById('editProductId').value = p.id; document.querySelectorAll('input[name="productType"]').forEach(r => r.checked = r.value === p.type);
         if (p.type === 'composite') { document.getElementById('componentsSection').style.display = ''; (p.components || []).forEach(c => this.addComponent(c.productId, c.qty, id)); }
       }
     }
@@ -554,6 +589,7 @@ const ProductManager = {
     const location = normalizeLocation(document.getElementById('productLocation').value);
     const expiry = document.getElementById('productExpiry').value || '';
     const batch = document.getElementById('productBatch').value.trim();
+    const group = document.getElementById('productGroup').value || '';
     if (expiry && isNaN(new Date(expiry + 'T00:00:00').getTime())) return ToastManager.error('تاريخ غير صحيح', 'يرجى إدخال تاريخ صلاحية صحيح أو تركه فارغاً');
     if (!code || !name) return ToastManager.error('بيانات ناقصة', 'يرجى ملء جميع الحقول المطلوبة');
     const products = StorageManager.getProducts();
@@ -568,8 +604,8 @@ const ProductManager = {
       }
       if (!components.length) return ToastManager.warning('منتج مركب', 'يجب إضافة مكون واحد على الأقل');
     }
-    if (editId) { const idx = products.findIndex(p => p.id === editId); if (idx !== -1) products[idx] = { ...products[idx], code, name, type, components, location, expiry, batch }; }
-    else products.push({ id: 'p_' + Date.now(), code, name, type, components, location, expiry, batch, createdAt: new Date().toISOString() });
+    if (editId) { const idx = products.findIndex(p => p.id === editId); if (idx !== -1) products[idx] = { ...products[idx], code, name, type, components, location, expiry, batch, group }; }
+    else products.push({ id: 'p_' + Date.now(), code, name, type, components, location, expiry, batch, group, createdAt: new Date().toISOString() });
     StorageManager.saveProducts(products); this.closeModal(); this.renderTable(); InventoryManager.syncProducts(); UIManager.updateSidebarStats(); ToastManager.success('تم الحفظ', `تم حفظ المنتج "${name}"`);
   },
   deleteProduct(id) {
