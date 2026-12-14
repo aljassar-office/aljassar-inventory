@@ -348,7 +348,7 @@ const InventoryManager = {
             <button type="button" class="qty-btn plus" aria-label="زيادة الكمية" onclick="InventoryManager.changeQty('${p.id}', 1)">+</button>
           </div>
         </td>
-        <td></td>`;
+        <td><button type="button" class="btn btn-outline btn-sm" style="color:var(--danger);border-color:var(--danger-bg)" onclick="ProductManager.deleteProduct('${p.id}')">حذف</button></td>`;
       tbody.appendChild(tr);
     });
   },
@@ -524,7 +524,7 @@ const ProductManager = {
       if (p.type === 'composite' && p.components) componentsHTML = p.components.map(c => `<span class="badge badge-muted" style="margin:1px">${products.find(x => x.id === c.productId)?.name || c.productId} × ${c.qty}</span>`).join('');
       const tr = document.createElement('tr');
       const expCell = expiryBadge(p) + (p.batch ? `<div class="muted-small">دفعة: ${p.batch}</div>` : '');
-      tr.innerHTML = `<td><span class="code-cell">${p.code}</span></td><td><strong>${p.name}</strong></td><td><span class="badge ${normalizeLocation(p.location) === 'warehouse' ? 'badge-warehouse' : 'badge-shop'}">${locationLabel(p.location)}</span></td><td><span class="badge ${p.type === 'composite' ? 'badge-composite' : 'badge-simple'}">${p.type === 'composite' ? 'مركب' : 'مفرد'}</span></td><td style="max-width:220px;white-space:normal">${componentsHTML}</td><td>${expCell}</td><td><div class="action-btns"><button class="btn btn-outline btn-sm btn-icon" onclick="ProductManager.openModal('${p.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button><button class="btn btn-outline btn-sm btn-icon" style="color:var(--danger);border-color:var(--danger-bg)" onclick="ProductManager.deleteProduct('${p.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button></div></td>`;
+      tr.innerHTML = `<td><span class="code-cell">${p.code}</span></td><td><strong>${p.name}</strong></td><td><span class="badge ${normalizeLocation(p.location) === 'warehouse' ? 'badge-warehouse' : 'badge-shop'}">${locationLabel(p.location)}</span></td><td><span class="badge ${p.type === 'composite' ? 'badge-composite' : 'badge-simple'}">${p.type === 'composite' ? 'مركب' : 'مفرد'}</span></td><td style="max-width:220px;white-space:normal">${componentsHTML}</td><td>${expCell}</td><td><div class="action-btns"><button class="btn btn-outline btn-sm btn-icon" onclick="ProductManager.openModal('${p.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button><button class="btn btn-outline btn-sm" style="color:var(--danger);border-color:var(--danger-bg)" onclick="ProductManager.deleteProduct('${p.id}')">حذف <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button></div></td>`;
       tbody.appendChild(tr);
     });
     UIManager.updateSidebarStats();
@@ -573,7 +573,8 @@ const ProductManager = {
     StorageManager.saveProducts(products); this.closeModal(); this.renderTable(); InventoryManager.syncProducts(); UIManager.updateSidebarStats(); ToastManager.success('تم الحفظ', `تم حفظ المنتج "${name}"`);
   },
   deleteProduct(id) {
-    UIManager.showConfirm('حذف المنتج', `هل أنت متأكد من الحذف؟`, () => {
+    const product = StorageManager.getProducts().find(x => x.id === id);
+    UIManager.showConfirm('حذف المنتج', `هل أنت متأكد من حذف «${product ? product.name : ''}»؟`, () => {
       StorageManager.saveProducts(StorageManager.getProducts().filter(x => x.id !== id));
       const inv = StorageManager.getInventory(), eqs = StorageManager.getEquations();
       delete inv[id]; delete eqs[id];
