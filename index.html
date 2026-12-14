@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2563EB" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="مخازن الجسار" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="assets/aljassar.png" />
+  <title>نظام إدارة المخازن | ALJASSAR KSA</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* تنسيقات إضافية لجمالية الشعار وتكبيره */
+    .login-logo-container {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+    .login-logo {
+      max-width: 280px; /* تكبير الشعار في شاشة الدخول */
+      width: 100%;
+      height: auto;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.1));
+      transition: transform 0.3s ease;
+    }
+    .login-logo:hover {
+      transform: scale(1.03);
+    }
+    .sidebar-brand-custom {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      padding: 32px 20px 24px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      background: linear-gradient(180deg, rgba(37, 99, 235, 0.1) 0%, transparent 100%);
+    }
+    .sidebar-logo {
+      max-width: 190px; /* تكبير الشعار في القائمة الجانبية */
+      width: 100%;
+      height: auto;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+    }
+  </style>
+</head>
+<body>
+
+<!-- ======= MODAL: Login (ALJASSAR KSA) ======= -->
+<div class="modal-backdrop" id="loginModal" style="z-index: 9999; background: var(--bg); display: none;">
+  <div class="modal" style="max-width: 420px; text-align: center; padding: 40px 24px; border-radius: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.08); background: #ffffff;">
+    <div class="login-logo-container">
+      <!-- استبدل logo.png باسم صورة الشعار الخاصة بك -->
+      <img src="assets/aljassar.png" alt="ALJASSAR KSA" class="login-logo" onerror="this.onerror=null; this.src='https://via.placeholder.com/280x100/2563EB/FFFFFF?text=ALJASSAR+KSA';">
+    </div>
+    <h2 style="margin-bottom: 24px; font-weight: 800; font-size: 1.5rem; color: #0F172A; letter-spacing: 0.5px;">تسجيل الدخول</h2>
+    <input type="password" id="loginPassword" class="form-input" style="text-align: center; font-size: 1.8rem; letter-spacing: 12px; margin-bottom: 24px; direction: ltr; background: #F8FAFC; border: 2px solid #E2E8F0; border-radius: 12px; height: 60px;" placeholder="••••••" />
+    <button class="btn btn-primary" style="width: 100%; justify-content: center; font-size: 1.2rem; font-weight: 700; padding: 16px; border-radius: 12px; background: #2563EB;" onclick="AuthManager.login()">دخول للنظام</button>
+  </div>
+</div>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand-custom">
+      <img src="assets/aljassar.png" alt="ALJASSAR KSA" class="sidebar-logo" onerror="this.onerror=null; this.src='https://via.placeholder.com/190x70/2563EB/FFFFFF?text=ALJASSAR+KSA';">
+      <div class="brand-text" style="text-align: center; margin-top: 8px;">
+  <div class="brand-name" style="font-size: 1.15rem; color: white; margin-bottom: 6px;">نظام المخازن والجرد</div>
+  <div class="brand-name" style="font-size: 1rem; color: rgba(255,255,255,0.8);">ALJASSAR KSA</div>
+</div>
+    </div>
+    <nav class="sidebar-nav">
+      <span class="nav-section-label">القائمة الرئيسية</span>
+      <a class="nav-item active" data-page="inventory-input" onclick="UIManager.navigate('inventory-input')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg><span>إدخال الجرد</span></a>
+      <a class="nav-item" data-page="final-report" onclick="UIManager.navigate('final-report')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>التقرير النهائي</span></a>
+      <a class="nav-item" data-page="history" onclick="UIManager.navigate('history')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>سجل الجرد</span></a>
+      <a class="nav-item" data-page="products" onclick="UIManager.navigate('products')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg><span>إدارة المنتجات</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="footer-stat"><span class="stat-label">المنتجات</span><span class="stat-value" id="sidebarProductCount">0</span></div>
+      <div class="footer-stat"><span class="stat-label">جلسات الجرد</span><span class="stat-value" id="sidebarHistoryCount">0</span></div>
+    </div>
+  </aside>
+
+  <div class="main-content" id="mainContent">
+    <header class="topbar">
+      <button class="menu-toggle" id="menuToggle" onclick="UIManager.toggleSidebar()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+      <div class="topbar-title" id="topbarTitle">إدخال الجرد</div>
+      <div class="topbar-actions"><div class="current-date" id="currentDate"></div></div>
+    </header>
+
+    <main class="pages-container">
+      <section class="page active" id="page-inventory-input">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">إدخال الجرد</h1>
+            <p class="page-desc">أدخل كميات المنتجات للجرد الحالي</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-outline btn-sm" onclick="CSVManager.importInventory()">استيراد CSV</button>
+            <button class="btn btn-outline btn-sm" onclick="CSVManager.exportInventory()">تصدير CSV</button>
+            <button class="btn btn-danger btn-sm" onclick="InventoryManager.resetDraft()">تصفير الجرد</button>
+            <button class="btn btn-success" onclick="InventoryManager.approveInventory()">اعتماد الجرد</button>
+          </div>
+        </div>
+
+        <div class="search-wrapper">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="inventorySearch" placeholder="ابحث بكود المنتج أو اسمه..." oninput="InventoryManager.renderTable()" />
+        </div>
+
+        <div class="progress-card" aria-live="polite">
+          <div class="progress-top"><span id="progressText">تم عدّ 0 من 0 منتج • باقي 0</span><span class="autosave" id="autosaveStatus">لم يتم الحفظ بعد</span></div>
+          <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+        </div>
+
+        <div class="filter-row" role="group" aria-label="تصفية حسب المكان">
+          <button type="button" class="filter-btn active" data-loc="all" onclick="InventoryManager.setLocationFilter('all')">الكل</button>
+          <button type="button" class="filter-btn" data-loc="shop" onclick="InventoryManager.setLocationFilter('shop')">المحل</button>
+          <button type="button" class="filter-btn" data-loc="warehouse" onclick="InventoryManager.setLocationFilter('warehouse')">المستودع</button>
+        </div>
+
+        <div class="card">
+          <div class="table-wrapper">
+            <table class="data-table" id="inventoryTable">
+              <thead>
+                <tr>
+                  <th class="sortable" onclick="InventoryManager.toggleSort('code')">كود المنتج <span class="sort-icon" id="invSort_code"></span></th>
+                  <th class="sortable" onclick="InventoryManager.toggleSort('name')">اسم المنتج <span class="sort-icon" id="invSort_name"></span></th>
+                  <th>المكان</th>
+                  <th>النوع</th>
+                  <th class="sortable" onclick="InventoryManager.toggleSort('qty')">الكمية <span class="sort-icon" id="invSort_qty"></span></th>
+                  <th>التحكم</th>
+                </tr>
+              </thead>
+              <tbody id="inventoryTableBody"></tbody>
+            </table>
+            <div class="table-empty" id="inventoryEmpty">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="48" height="48"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+              <p>لا توجد نتائج.</p>
+            </div>
+          </div>
+        </div>
+        <input type="file" id="csvImportInput" accept=".csv" style="display:none" onchange="CSVManager.handleImport(event)" />
+      </section>
+
+      <section class="page" id="page-final-report">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">التقرير النهائي</h1>
+            <p class="page-desc">المخزون الفعلي (بدون عرض المنتجات المركبة)</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-outline btn-sm" onclick="CSVManager.exportReport()">تصدير التقرير</button>
+          </div>
+        </div>
+
+        <div class="stats-row" id="reportStats"></div>
+        <div class="stats-row" id="reportLocationStats"></div>
+
+        <div class="card">
+          <div class="table-wrapper">
+            <table class="data-table" id="reportTable">
+              <thead>
+                <tr>
+                  <th class="sortable" onclick="ReportManager.toggleSort('code')">الكود <span class="sort-icon" id="repSort_code"></span></th>
+                  <th class="sortable" onclick="ReportManager.toggleSort('name')">اسم المنتج <span class="sort-icon" id="repSort_name"></span></th>
+                  <th>المكان</th>
+                  <th class="sortable" onclick="ReportManager.toggleSort('direct')">الجرد المباشر <span class="sort-icon" id="repSort_direct"></span></th>
+                  <th class="sortable" onclick="ReportManager.toggleSort('inPkg')">داخل البكجات <span class="sort-icon" id="repSort_inPkg"></span></th>
+                  <th class="sortable" onclick="ReportManager.toggleSort('total')">الإجمالي الفعلي <span class="sort-icon" id="repSort_total"></span></th>
+                  <th>الصلاحية</th>
+                </tr>
+              </thead>
+              <tbody id="reportTableBody"></tbody>
+            </table>
+            <div class="table-empty" id="reportEmpty">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="48" height="48"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/></svg>
+              <p>لا يوجد جرد معتمد حتى الآن.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-history">
+        <div class="page-header">
+          <div><h1 class="page-title">سجل الجرد</h1></div>
+        </div>
+        <div class="history-grid" id="historyGrid"></div>
+        <div class="table-empty" id="historyEmpty" style="display:none"><p>لا يوجد سجل جرد.</p></div>
+      </section>
+
+      <section class="page" id="page-products">
+        <div class="page-header">
+          <div><h1 class="page-title">إدارة المنتجات</h1></div>
+          <div class="page-actions">
+            <button class="btn btn-outline btn-sm" onclick="CSVManager.exportProducts()">تصدير المنتجات</button>
+            <button class="btn btn-outline btn-sm" onclick="CSVManager.importProducts()">استيراد منتجات</button>
+            <button class="btn btn-primary" onclick="ProductManager.openModal()">إضافة منتج</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="table-wrapper">
+            <table class="data-table" id="productsTable">
+              <thead><tr><th>كود المنتج</th><th>اسم المنتج</th><th>المكان</th><th>النوع</th><th>المكونات</th><th>الصلاحية / الدفعة</th><th>الإجراءات</th></tr></thead>
+              <tbody id="productsTableBody"></tbody>
+            </table>
+            <div class="table-empty" id="productsEmpty" style="display:none;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="48" height="48"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <p>لا توجد منتجات. اضغط <strong>إضافة منتج</strong> للبدء.</p>
+            </div>
+          </div>
+        </div>
+        <input type="file" id="csvProductImportInput" accept=".csv" style="display:none" onchange="CSVManager.handleProductImport(event)" />
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="productModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modalTitle">إضافة منتج جديد</h2>
+      <button class="modal-close" onclick="ProductManager.closeModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editProductId" />
+      <div class="form-group"><label class="form-label">كود المنتج <span class="required">*</span></label><input type="text" class="form-input" id="productCode" placeholder="مثال: PRD-001" /></div>
+      <div class="form-group"><label class="form-label">اسم المنتج <span class="required">*</span></label><input type="text" class="form-input" id="productName" /></div>
+      <div class="form-group"><label class="form-label">المكان <span class="required">*</span></label>
+        <select class="form-select" id="productLocation">
+          <option value="shop" selected>المحل</option>
+          <option value="warehouse">المستودع</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">تاريخ الصلاحية (اختياري)</label><input type="date" class="form-input" id="productExpiry" /></div>
+      <div class="form-group"><label class="form-label">رقم الدفعة (اختياري)</label><input type="text" class="form-input" id="productBatch" placeholder="مثال: B-2026-01" /></div>
+      <div class="form-group"><label class="form-label">نوع المنتج <span class="required">*</span></label>
+        <div class="radio-group">
+          <label class="radio-card"><input type="radio" name="productType" value="simple" checked onchange="ProductManager.onTypeChange()" /><div class="radio-content"><span>منتج مفرد</span></div></label>
+          <label class="radio-card"><input type="radio" name="productType" value="composite" onchange="ProductManager.onTypeChange()" /><div class="radio-content"><span>منتج مركب</span></div></label>
+        </div>
+      </div>
+      <div id="componentsSection" style="display:none">
+        <div class="components-header"><label class="form-label">مكونات المنتج</label><button class="btn btn-outline btn-sm" type="button" onclick="ProductManager.addComponent()">إضافة مكون</button></div>
+        <div id="componentsList"></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="ProductManager.closeModal()">إلغاء</button><button class="btn btn-primary" onclick="ProductManager.saveProduct()">حفظ المنتج</button></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="historyModal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h2 class="modal-title" id="historyModalTitle">تفاصيل الجرد</h2>
+      <button class="modal-close" onclick="UIManager.closeHistoryModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body" id="historyModalBody"></div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="UIManager.closeHistoryModal()">إغلاق</button></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="numpadModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title">إدخال الجرد</h2>
+      <button class="modal-close" onclick="NumpadManager.close()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="numpad-display"><div id="numpadDisplayEq" class="numpad-eq" style="direction: ltr; text-align: right;">0</div><div id="numpadDisplayTotal" class="numpad-total" style="direction: ltr; text-align: right;">= 0</div></div>
+      <div class="numpad-grid">
+        <button class="btn btn-outline numpad-btn" onclick="NumpadManager.append('7')">7</button><button class="btn btn-outline numpad-btn" onclick="NumpadManager.append('8')">8</button><button class="btn btn-outline numpad-btn" onclick="NumpadManager.append('9')">9</button><button class="btn btn-primary numpad-btn op-btn" onclick="NumpadManager.append('/')">÷</button>
+        <button class="btn btn-outline numpad-btn" onclick="NumpadManager.append('4')">4</button><button class="btn btn-outline numpad-btn" onclick="NumpadManager.append('5')">5</button><button class="btn btn-outline numpad-btn" onclick="NumpadManager.append('6')">6</button><button class="btn btn-primary numpad-btn op-btn" onclick="NumpadManager.append('*')">×</button>
+        <button class="btn btn-outline numpad-btn" onclick="NumpadManager.append('1')">1</button><button class="btn btn-outline numpad-btn" onclick="NumpadManager.append('2')">2</button><button class="btn btn-outline numpad-btn" onclick="NumpadManager.append('3')">3</button><button class="btn btn-primary numpad-btn op-btn" onclick="NumpadManager.append('-')">−</button>
+        <button class="btn btn-ghost numpad-btn" style="color: var(--danger);" onclick="NumpadManager.clear()">C</button><button class="btn btn-outline numpad-btn" onclick="NumpadManager.append('0')">0</button><button class="btn btn-outline numpad-btn" onclick="NumpadManager.backspace()">⌫</button><button class="btn btn-primary numpad-btn op-btn" onclick="NumpadManager.append('+')">+</button>
+        <button class="btn btn-success numpad-btn" style="grid-column: span 4;" onclick="NumpadManager.save()">اعتماد الرقم</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="approveModal">
+  <div class="modal" style="max-width: 450px;">
+    <div class="modal-header">
+      <h2 class="modal-title">تأكيد اعتماد الجرد</h2>
+      <button class="modal-close" onclick="document.getElementById('approveModal').classList.remove('open')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">اسم الجرد</label><input type="text" class="form-input" id="approveName" /></div>
+      <div class="form-group"><label class="form-label">ملاحظات (اختياري)</label><textarea class="form-input" id="approveNotes" rows="3"></textarea></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="document.getElementById('approveModal').classList.remove('open')">إلغاء</button><button class="btn btn-success" onclick="InventoryManager.confirmApprove()">تأكيد الاعتماد</button></div>
+  </div>
+</div>
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="script.js"></script>
+<script>
+  // تسجيل Service Worker ليعمل الموقع من الشاشة الرئيسية على الآيفون بدون App Store.
+  // لو فشل التسجيل (مثلاً عند فتح الملف مباشرة بدون سيرفر) يكمل الموقع عادي.
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    });
+  }
+</script>
+</body>
+</html>
